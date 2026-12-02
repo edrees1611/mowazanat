@@ -13,46 +13,33 @@
 | `config.js` | رابط الربط مع Google Sheets |
 | `google-apps-script/Code.gs` | السكربت اللي ينحط داخل جدول Google Sheets |
 
-## الإعداد (مرة وحدة، حوالي ١٠ دقائق)
+## الإعداد (مرة وحدة، حوالي ٥ دقائق)
 
-### ١. جهّز جدول Google Sheets
-1. افتح [sheets.new](https://sheets.new) من حساب Google الخاص بصاحب المحلات، وسمِّ الجدول مثلاً "موازنات الشبكة".
+الموقع منشور على: **https://edrees1611.github.io/mowazanat/**
+
+### ١. جدول Google Sheets والسكربت
+1. افتح [sheets.new](https://sheets.new) من حساب Google اللي تبغى البيانات تنحفظ فيه، وسمِّ الجدول "موازنات الشبكة".
 2. من القائمة: **Extensions ← Apps Script** (الإضافات ← برمجة التطبيقات).
-3. امسح الكود الموجود، والصق كل محتوى الملف `google-apps-script/Code.gs`.
-4. غيّر السطر:
-   ```js
-   const PASSWORD = 'غيّر-كلمة-المرور';
-   ```
-   إلى كلمة مرور قوية. هذي اللي يكتبها صاحب المحلات عند الدخول للموقع.
-5. اضغط حفظ 💾.
-6. من القائمة فوق اختر الدالة `setup` واضغط **Run**، ووافق على الصلاحيات. إذا طلعت لك "Google hasn't verified this app" اضغط **Advanced** ← **Go to … (unsafe)**، لأن السكربت سكربتك أنت.
-   راح تنضاف للجدول أربع أوراق: المحلات، الموازنات، المصروفات، الإعدادات.
+3. امسح الكود الموجود، والصق كل محتوى [`google-apps-script/Code.gs`](google-apps-script/Code.gs) **كما هو بدون تعديل**، واضغط حفظ 💾.
+4. **Deploy ← New deployment** ← من ⚙️ اختر **Web app**:
+   - **Execute as:** Me
+   - **Who has access:** Anyone
+5. اضغط **Deploy** ووافق على الصلاحيات. إذا طلعت لك "Google hasn't verified this app" اضغط **Advanced** ← **Go to … (unsafe)**، لأن السكربت سكربتك أنت.
+6. انسخ **Web app URL** (يبدأ بـ `https://script.google.com/macros/s/` وينتهي بـ `/exec`).
 
-### ٢. انشر السكربت
-1. **Deploy ← New deployment**.
-2. من ⚙️ اختر **Web app**.
-3. **Execute as:** Me، و **Who has access:** Anyone.
-4. اضغط **Deploy** وانسخ **Web app URL** (يبدأ بـ `https://script.google.com/macros/s/` وينتهي بـ `/exec`).
+### ٢. أول دخول للموقع
+1. افتح الموقع، والصق الرابط في خانة "رابط الربط".
+2. اكتب كلمة المرور اللي تبغاها (٦ أحرف أو أكثر). **أول كلمة مرور تكتبها تنحفظ وتصير هي كلمة الدخول**، وتنضاف للجدول تلقائياً أوراق: المحلات، الموازنات، المصروفات، الإعدادات.
 
-### ٣. اربط الموقع
-افتح `config.js` في GitHub (✏️ تعديل) والصق الرابط:
-```js
-window.MOWAZANAT_CONFIG = {
-  API_URL: "https://script.google.com/macros/s/XXXXX/exec"
-};
-```
-إذا تركته فاضي، الموقع يطلب الرابط في شاشة الدخول ويحفظه في المتصفح. هذا مفيد لو تبغى تستخدم نفس الموقع لأكثر من عميل، كل واحد بجدوله.
+> تبغى صاحب المحلات ما يحتاج يلصق الرابط؟ حطه في [`config.js`](config.js) داخل `API_URL`، وبعدها شاشة الدخول تطلب كلمة المرور بس.
 
-### ٤. انشر الموقع
-**على GitHub Pages:** Settings ← Pages ← Branch: `main` ومجلد `/ (root)` ← Save. بعد دقيقة يطلع الرابط.
-> GitHub Pages مجاني للمستودعات العامة (Public) بس. إذا المستودع خاص (Private) انشره على Netlify.
-
-**أو على Netlify:** Add new site ← Import from GitHub ← اختر المستودع، واترك أمر البناء فاضي.
+### تغيير كلمة المرور
+في Apps Script: ⚙️ **Project Settings ← Script Properties** ← احذف `PASSWORD_HASH`، ثم ادخل الموقع بالكلمة الجديدة.
 
 ## تعديل السكربت لاحقاً
 إذا عدّلت `Code.gs`: **Deploy ← Manage deployments ← ✏️ ← Version: New version ← Deploy**. الرابط يبقى نفسه.
 
 ## الأمان
-- كلمة المرور موجودة في السكربت داخل جدول Google فقط، وما تنرفع على GitHub.
+- كلمة المرور تنحفظ مشفّرة داخل السكربت في حساب Google فقط، وما تنرفع على GitHub.
 - البيانات في جدول Google الخاص بصاحب المحلات، وما يشوفها أحد إلا اللي يشاركه الجدول.
 - لا تشارك رابط الربط وكلمة المرور إلا مع صاحب المحلات.

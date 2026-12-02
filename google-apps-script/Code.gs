@@ -2,12 +2,15 @@
  * موازنات الشبكة — الخادم (Google Apps Script)
  * يحفظ المحلات والموازنات والمصروفات والإعدادات في هذا الجدول.
  *
- * ١) غيّر كلمة المرور تحت (هي اللي تكتبها في الموقع عند الدخول)
- * ٢) شغّل الدالة setup مرة وحدة
- * ٣) انشر: Deploy ← New deployment ← Web app
+ * ١) الصق هذا الكود كما هو بدون أي تعديل
+ * ٢) انشر: Deploy ← New deployment ← Web app
  *    Execute as: Me   |   Who has access: Anyone
+ * ٣) افتح الموقع والصق رابط النشر، واكتب كلمة المرور اللي تبغاها:
+ *    أول كلمة مرور تُكتب تنحفظ هنا (مشفّرة) وتصير هي كلمة الدخول.
+ *
+ * لتغيير كلمة المرور: ⚙️ Project Settings ← Script Properties ← احذف PASSWORD_HASH
+ * ثم ادخل الموقع بالكلمة الجديدة.
  */
-const PASSWORD = 'غيّر-كلمة-المرور';
 
 const SHEETS = {
   stores: { name: 'المحلات', cols: [
@@ -48,8 +51,23 @@ function doPost(e) {
   let out;
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (PASSWORD === 'غيّر-كلمة-المرور') return json_({ ok: false, error: 'setup', message: 'غيّر كلمة المرور في Code.gs ثم أعد النشر' });
-    if (String(body.password || '') !== PASSWORD) {
+    const props = PropertiesService.getScriptProperties();
+    const pw = String(body.password || '');
+    if (!props.getProperty('PASSWORD_HASH')) {
+      if (body.action !== 'ping' || pw.length < 6) {
+        return json_({ ok: false, error: 'nopass', message: 'أول دخول: اختر كلمة مرور من ٦ أحرف أو أكثر' });
+      }
+      const lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      try {
+        if (!props.getProperty('PASSWORD_HASH')) {
+          props.setProperty('PASSWORD_HASH', hash_(pw));
+          setup();
+          return json_({ ok: true, data: { created: true } });
+        }
+      } finally { lock.releaseLock(); }
+    }
+    if (hash_(pw) !== props.getProperty('PASSWORD_HASH')) {
       Utilities.sleep(800);
       return json_({ ok: false, error: 'auth' });
     }
@@ -136,6 +154,10 @@ function handle_(b) {
 /* ---------- أدوات الجدول ---------- */
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function hash_(s) {
+  return Utilities.base64Encode(Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256, 'mowazanat:' + s, Utilities.Charset.UTF_8));
 }
 function newId_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 12); }
 

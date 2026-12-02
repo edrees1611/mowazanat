@@ -45,8 +45,8 @@ function logout(msg){PASS='';ls.del('mw-pass');showLogin(msg)}
 $('#loginForm').addEventListener('submit',async ev=>{ev.preventDefault();
   if(!(CFG.API_URL||'').trim()){API=$('#lApi').value.trim();if(!/^https:\/\/script\.google\.com\//.test(API)){$('#lMsg').hidden=false;$('#lMsg').textContent='الصق رابط الربط اللي يبدأ بـ https://script.google.com/';return}}
   PASS=$('#lPass').value;const b=$('#lBtn');b.disabled=true;b.textContent='جارٍ الدخول…';
-  try{await api('ping');ls.set('mw-pass',PASS);if(!(CFG.API_URL||'').trim())ls.set('mw-api',API);$('#lPass').value='';startApp()}
-  catch(e){if(e.code!=='auth'){$('#lMsg').hidden=false;$('#lMsg').textContent=e.code==='setup'?'كلمة المرور الافتراضية ما تغيّرت في Code.gs':errMsg(e)}}
+  try{const r=await api('ping');ls.set('mw-pass',PASS);if(r&&r.created)setTimeout(()=>toast('تم ضبط كلمة المرور. احفظها عندك'),400);if(!(CFG.API_URL||'').trim())ls.set('mw-api',API);$('#lPass').value='';startApp()}
+  catch(e){if(e.code!=='auth'){$('#lMsg').hidden=false;$('#lMsg').textContent=errMsg(e)}}
   finally{b.disabled=false;b.textContent='دخول'}});
 $('#logoutBtn').addEventListener('click',()=>logout());
 
