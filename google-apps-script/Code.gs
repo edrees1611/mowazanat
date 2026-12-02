@@ -29,7 +29,7 @@ const TEXT_KEYS = ['id', 'storeId', 'storeName', 'date', 'name', 'note', 'rates'
 const NUM_KEYS = ['mada', 'visa', 'master', 'amex', 'total', 'ded', 'net', 'diff', 'amount'];
 const DEFAULT_SETTINGS = { rates: { mada: 0.8, visa: 2.3, master: 2.3, amex: 2.75 }, vat: true };
 const WRITE_ACTIONS = ['saveEntry', 'deleteEntry', 'addExpense', 'deleteExpense', 'addStore',
-  'updateStore', 'deleteStore', 'saveSettings'];
+  'updateStore', 'deleteStore'];
 
 /* ---------- تشغيل مرة وحدة ---------- */
 function setup() {
@@ -143,7 +143,7 @@ function handle_(b) {
         removeWhere_('expenses', 'storeId', b.id);
         remove_('stores', b.id);
         return true;
-      case 'saveSettings': writeSettings_(b.settings || DEFAULT_SETTINGS); return true;
+      case 'saveSettings': throw new Error('نسب خصم البنك مقفلة على التعديل');
       default: throw new Error('طلب غير معروف: ' + b.action);
     }
   } finally {

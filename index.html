@@ -264,6 +264,13 @@ input::placeholder,textarea::placeholder{color:var(--ph);opacity:1}
 :root[data-theme="light"] .theme-btn .i-moon{display:inline}
 .login-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 @media (max-width:700px){.theme-lbl{display:none}.theme-btn{min-width:40px;justify-content:center}}
+.lock-chip{display:inline-flex;align-items:center;gap:5px;font-size:.82rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.lock-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rates-ro{display:flex;flex-direction:column}
+.rates-ro .rr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rates-ro .rr:last-child{border-bottom:0}
+.rates-ro .rr span{display:flex;align-items:center;gap:8px}
+.rates-ro .rr b{font-family:var(--f-display);font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
@@ -418,13 +425,10 @@ input::placeholder,textarea::placeholder{color:var(--ph);opacity:1}
         <div class="list" id="sList"></div>
       </div>
       <div class="card">
-        <div class="card-h"><h2>نسب خصم البنك</h2><span class="muted small">نسبة ثابتة لكل البنوك</span></div>
-        <form id="rForm" class="form" autocomplete="off">
-          <div id="rateInputs" class="full form" style="gap:12px"></div>
-          <label class="switch full"><input type="checkbox" id="rVat"> إضافة ضريبة القيمة المضافة ١٥٪ على عمولة البنك</label>
-          <p class="full small muted" style="margin:0">المحل الموقوف ما يظهر في تسجيل الموازنات والمصروفات، لكن أرقامه القديمة تبقى في الملخص. النسب تنحفظ مع كل موازنة وقت تسجيلها، فإذا غيّرتها لاحقاً ما تتغير حسابات الأيام السابقة.</p>
-          <div class="full actions"><button type="submit" class="btn primary">حفظ النسب</button></div>
-        </form>
+        <div class="card-h"><h2>نسب خصم البنك</h2><span class="lock-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>مقفلة</span></div>
+        <div class="rates-ro" id="rateList"></div>
+        <p class="small muted" style="margin:12px 0 0">النسب ثابتة لكل البنوك ومقفلة على التعديل. كل موازنة تنحفظ بنسب يوم تسجيلها.</p>
+        <p class="small muted" style="margin:6px 0 0">المحل الموقوف ما يظهر في تسجيل الموازنات والمصروفات، لكن أرقامه القديمة تبقى في الملخص.</p>
       </div>
     </div>
   </section>

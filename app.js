@@ -252,10 +252,10 @@ $('#sForm').addEventListener('submit',async ev=>{ev.preventDefault();const n=$('
   try{const s=await api('addStore',{name:n});$('#sName').value='';toast(`تمت إضافة ${n}`);await refresh();if(s&&s.id&&!$('#eStore').value){$('#eStore').value=s.id;loadEntry()}}catch(e){toast(errMsg(e))}finally{b.disabled=false}});
 
 /* ---------- SETUP: rates ---------- */
-function buildRateInputs(){$('#rateInputs').innerHTML=CARDS.map(c=>`<div class="card-in"><label for="r_${c.k}"><i class="dot" style="background:${c.c}"></i>${c.n} (٪)</label><input type="text" inputmode="decimal" class="amt" id="r_${c.k}"></div>`).join('')}
-function renderRates(){CARDS.forEach(c=>{const el=$('#r_'+c.k);if(document.activeElement!==el)el.value=S.settings.rates[c.k]});$('#rVat').checked=!!S.settings.vat}
-$('#rForm').addEventListener('submit',async ev=>{ev.preventDefault();const rates={};CARDS.forEach(c=>rates[c.k]=toNum($('#r_'+c.k).value));const b=ev.target.querySelector('button[type=submit]');b.disabled=true;
-  try{await api('saveSettings',{settings:{rates,vat:$('#rVat').checked}});S.settings={rates,vat:$('#rVat').checked};toast('تم حفظ النسب');renderAll()}catch(e){toast(errMsg(e))}finally{b.disabled=false}});
+function buildRateInputs(){}
+function renderRates(){const r=S.settings.rates;
+  $('#rateList').innerHTML=CARDS.map(c=>`<div class="rr"><span><i class="dot" style="background:${c.c}"></i>${c.n}</span><b>${esc(r[c.k])}%</b></div>`).join('')+
+    `<div class="rr"><span>ضريبة القيمة المضافة ١٥٪ على عمولة البنك</span><b>${S.settings.vat?'مفعّلة':'غير مفعّلة'}</b></div>`}
 
 /* ---------- views ---------- */
 const VIEWS=['summary','entry','expenses','setup'];
