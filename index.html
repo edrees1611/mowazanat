@@ -9,15 +9,15 @@
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
 <style>
 /* Layout: sticky header with four tabs; summary first (tiles → bank match → breakdowns → daily ledger); forms as single-column cards that go two-column on wide screens */
 :root{
   /* داكن دائماً: خلفية غير سوداء بالكامل ونص غير أبيض ناصع لراحة العين */
-  --bg:#0F1614; --surface:#17201E; --surface-2:#1F2A28; --fg:#DCE6E3; --muted:#8C9E99; --line:#283432;
-  --accent:#5BC2A8; --accent-soft:#173630; --accent-ink:#06201A;
-  --hero:#123D34; --hero-ink:#E3F4EE;
-  --good:#6BCB95; --good-soft:#15301F; --warn:#E4AE55; --warn-soft:#362912; --bad:#F08C83; --bad-soft:#3A1B18;
+  --bg:#0F1614; --surface:#17201E; --surface-2:#1F2A28; --fg:#F2F7F5; --muted:#B4C3BF; --line:#34423F;
+  --accent:#6FD6BC; --accent-soft:#173630; --accent-ink:#06201A;
+  --hero:#123D34; --hero-ink:#FFFFFF;
+  --good:#7EE0A8; --good-soft:#15301F; --warn:#F2C06A; --warn-soft:#362912; --bad:#FF9D94; --bad-soft:#3A1B18;
   --c-mada:#5BC2A8; --c-visa:#929FEA; --c-master:#E9A55F; --c-amex:#A6B3C0;
   --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
   --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
@@ -27,7 +27,7 @@
 html{background:var(--bg)}
 
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;font-weight:500;line-height:1.65;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 .num,td.n,.tile b,input.amt{font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.3}
@@ -225,6 +225,29 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .login{min-height:100vh;display:grid;place-items:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .login-card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:16px}
 input[type=password]{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+
+/* وضوح أعلى للنص على الخلفية الداكنة */
+.small{font-size:.88rem}
+.field label,.lbl{font-size:.88rem;color:var(--muted);font-weight:600}
+.tile span{font-size:.88rem;color:var(--muted);font-weight:600}
+.tile em{font-size:.84rem}
+.tile b{font-weight:700}
+th{font-size:.85rem;font-weight:600;color:var(--muted)}
+td{font-size:.95rem}
+.sync{font-size:.85rem}
+.recon span,.mcard .mg span{font-size:.84rem;font-weight:600}
+.recon b,.mcard .mg strong{font-weight:700}
+.bar-row .val small{font-size:.82rem;color:var(--muted)}
+.card-in .rate{font-size:.85rem;font-weight:600}
+.pill{font-size:.82rem;font-weight:700}
+.chip{font-size:.82rem}
+.seg button{font-size:.95rem;font-weight:600}
+nav a{font-weight:600;color:var(--muted)}
+.mcard .chips span{font-size:.84rem;font-weight:600}
+.mcard .note{font-size:.88rem}
+input::placeholder,textarea::placeholder{color:#7F908B;opacity:1}
+.cur{opacity:.9}
+@media (max-width:700px){nav a{font-size:.8rem}}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
