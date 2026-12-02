@@ -126,6 +126,7 @@ function renderSummary(){
   const ids=Object.keys(perStore);$('#storeCard').hidden=noStores||S.storeFilter!=='all'||S.stores.length<2;
   $('#storeTbl').innerHTML=`<thead><tr><th>المحل</th><th class="n">الشبكة</th><th class="n">خصم البنك</th><th class="n">الصافي</th><th class="n">المصروفات</th><th class="n">المتبقي</th></tr></thead><tbody>`+
     (ids.length?ids.sort((a,b)=>perStore[b].total-perStore[a].total).map(id=>{const p=perStore[id];return`<tr><td>${esc(storeName(id))}</td><td class="n">${fmt(p.total)}</td><td class="n">${fmt(p.ded)}</td><td class="n">${fmt(p.net)}</td><td class="n">${fmt(p.x)}</td><td class="n${p.net-p.x<0?' neg':''}"><b>${fmt(p.net-p.x)}</b></td></tr>`}).join(''):`<tr><td colspan="6" class="muted">لا توجد بيانات في هذه الفترة</td></tr>`)+'</tbody>';
+  ids.sort((a,b)=>perStore[b].total-perStore[a].total);
   rows.sort((a,b)=>a.e.date<b.e.date?1:a.e.date>b.e.date?-1:storeName(a.e.storeId).localeCompare(storeName(b.e.storeId),'ar'));
   const showStore=S.storeFilter==='all';
   $('#exportBtn').hidden=!rows.length;
@@ -133,9 +134,22 @@ function renderSummary(){
     (rows.length?rows.map(({e,c})=>`<tr class="click" data-s="${esc(e.storeId)}" data-d="${esc(e.date)}" tabindex="0"><td>${esc(dshow(e.date))}</td>${showStore?`<td>${esc(storeName(e.storeId))}</td>`:''}${CARDS.map(x=>`<td class="n">${c.by[x.k].a?fmt(c.by[x.k].a):'–'}</td>`).join('')}<td class="n"><b>${fmt(c.total)}</b></td><td class="n">${fmt(c.ded)}</td><td class="n">${fmt(c.net)}</td><td class="n">${c.rec===null?'–':fmt(c.rec)}</td><td>${status(c)}</td></tr>`).join('')
     :`<tr><td colspan="${(showStore?2:1)+CARDS.length+5}"><div class="empty"><p>${S.loaded?'ما فيه موازنات مسجّلة في هذه الفترة.':'جارٍ تحميل الموازنات…'}</p>${S.loaded&&S.stores.length?'<a class="btn primary" href="#entry" style="text-decoration:none">سجّل موازنة اليوم</a>':''}</div></td></tr>`)+'</tbody>'+
     (rows.length>1?`<tfoot><tr><td>المجموع</td>${showStore?'<td></td>':''}${CARDS.map(x=>`<td class="n">${fmt(by[x.k].a)}</td>`).join('')}<td class="n">${fmt(T.total)}</td><td class="n">${fmt(T.ded)}</td><td class="n">${fmt(T.net)}</td><td class="n">${recN?fmt(recSum):'–'}</td><td></td></tr></tfoot>`:'');
+  renderCards(rows,perStore,ids,T,showStore);
 }
+function renderCards(rows,perStore,ids,T,showStore){
+  $('#dayCards').innerHTML=rows.length?rows.map(({e,c})=>`<div class="mcard" role="button" tabindex="0" data-s="${esc(e.storeId)}" data-d="${esc(e.date)}">
+    <div class="mh"><b>${esc(dshow(e.date))}${showStore?` · ${esc(storeName(e.storeId))}`:''}</b>${status(c)}</div>
+    <div class="mg"><div><span>الإجمالي</span><strong>${fmt(c.total)}</strong></div><div><span>خصم البنك</span><strong>${fmt(c.ded)}</strong></div><div><span>الصافي</span><strong>${fmt(c.net)}</strong></div></div>
+    <div class="chips">${CARDS.filter(x=>c.by[x.k].a).map(x=>`<span><i class="dot" style="background:${x.c}"></i>${x.n} ${fmt(c.by[x.k].a)}</span>`).join('')}${c.rec!==null?`<span>المودَع ${fmt(c.rec)}</span>`:''}</div>
+    ${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div>`).join('')+(rows.length>1?`<div class="mcards-foot"><span>المجموع (${rows.length})</span><span>${money(T.total)}</span></div>`:'')
+    :`<div class="empty"><p>${S.loaded?'ما فيه موازنات مسجّلة في هذه الفترة.':'جارٍ تحميل الموازنات…'}</p>${S.loaded&&S.stores.length?'<a class="btn primary" href="#entry" style="text-decoration:none">سجّل موازنة اليوم</a>':''}</div>`;
+  $('#storeCards').innerHTML=ids.length?ids.map(id=>{const p=perStore[id],r=p.net-p.x;return`<div class="mcard" style="cursor:default">
+    <div class="mh"><b>${esc(storeName(id))}</b><span class="${r<0?'neg':''}" style="font-weight:600">${money(r)}</span></div>
+    <div class="mg"><div><span>الشبكة</span><strong>${fmt(p.total)}</strong></div><div><span>خصم البنك</span><strong>${fmt(p.ded)}</strong></div><div><span>المصروفات</span><strong>${fmt(p.x)}</strong></div></div></div>`}).join(''):'<p class="muted small" style="margin:0">لا توجد بيانات في هذه الفترة</p>'}
 function openEntry(s,d){S.forceStore=s;fillStoreSelect($('#eStore'),false,true);$('#eStore').value=s;$('#eDate').value=d;location.hash='#entry';loadEntry()}
 $('#dayTbl').addEventListener('click',e=>{const tr=e.target.closest('tr.click');if(tr)openEntry(tr.dataset.s,tr.dataset.d)});
+$('#dayCards').addEventListener('click',e=>{const c=e.target.closest('.mcard[data-d]');if(c)openEntry(c.dataset.s,c.dataset.d)});
+$('#dayCards').addEventListener('keydown',e=>{const c=e.target.closest('.mcard[data-d]');if(c&&e.key==='Enter')openEntry(c.dataset.s,c.dataset.d)});
 $('#dayTbl').addEventListener('keydown',e=>{const tr=e.target.closest('tr.click');if(tr&&e.key==='Enter')openEntry(tr.dataset.s,tr.dataset.d)});
 
 /* ---------- export CSV ---------- */
